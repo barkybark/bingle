@@ -17,6 +17,11 @@
       --font: 'Segoe UI', 'Apple SD Gothic Neo', -apple-system, sans-serif;
       --radius: 16px;
       --radius-sm: 10px;
+      /* 단계 연습 전용: 옅은 남색 */
+      --seq: #2B4373;
+      --seq-hover: #34528A;
+      --seq-border: rgba(143,180,245,.38);
+      --seq-accent: #8FB4F5;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     html, body { height: 100%; overflow: hidden; }
@@ -96,6 +101,69 @@
     .quick-talk-btn { width:100%; padding:14px; border-radius:var(--radius-sm); background:var(--navy-light); border:2px solid var(--orange); color:var(--orange); font-size:14px; font-weight:700; cursor:pointer; font-family:var(--font); display:none; }
     .quick-talk-btn.show { display:block; }
 
+    /* 메인 메뉴 */
+    #home-screen { padding:20px; align-items:center; }
+    .home-inner { width:100%; max-width:480px; display:flex; flex-direction:column; gap:14px; padding-bottom:30px; }
+    .home-hello { font-size:18px; font-weight:700; color:var(--white); margin-top:4px; }
+    .home-sub { font-size:13px; color:rgba(255,255,255,.5); margin-top:-8px; }
+    .home-modes { background:var(--navy-mid); border:1px solid rgba(255,255,255,.1); border-radius:var(--radius); padding:16px 18px; display:flex; flex-direction:column; gap:14px; }
+    .home-mode-title { font-size:12px; font-weight:700; letter-spacing:1px; color:rgba(255,255,255,.4); }
+    .home-mode { font-size:13px; line-height:1.75; color:rgba(255,255,255,.72); }
+    .home-mode b { color:var(--orange); font-size:14px; }
+    .home-mode .hl { color:var(--white); font-weight:600; }
+    .home-quota { font-size:12px; color:rgba(255,255,255,.55); padding-top:12px; border-top:1px solid rgba(255,255,255,.08); }
+    .home-quota b { color:var(--orange); }
+    .home-card { display:flex; align-items:center; gap:14px; background:var(--navy-mid); border:2px solid rgba(245,166,35,.28); border-radius:var(--radius-sm); padding:16px 18px; cursor:pointer; transition:border-color .2s, background .2s; }
+    .home-card:hover { border-color:var(--orange); background:var(--navy-light); }
+    .home-card.seq { background:var(--seq); border-color:var(--seq-border); }
+    .home-card.seq:hover { border-color:var(--seq-accent); background:var(--seq-hover); }
+    .home-card .hc-ico { font-size:26px; flex-shrink:0; }
+    .home-card .hc-name { font-size:15px; font-weight:700; color:var(--white); }
+    .home-card .hc-desc { font-size:12px; color:rgba(255,255,255,.55); margin-top:3px; line-height:1.5; }
+    .home-card .hc-tag { display:inline-block; font-size:11px; font-weight:700; padding:2px 9px; border-radius:12px; margin-top:6px; margin-right:4px; background:rgba(255,255,255,.08); color:rgba(255,255,255,.7); }
+    .home-card .hc-tag.talk { background:rgba(245,166,35,.15); color:var(--orange); }
+    .home-card.locked .hc-name::after { content:' 🔒'; }
+    /* 단계 연습 — 옅은 남색 계열 */
+    #nav-seq.active { background:var(--seq-accent); border-color:var(--seq-accent); color:var(--navy); }
+    .seq-guide { background:rgba(143,180,245,.1); border:1px solid var(--seq-border); border-radius:var(--radius-sm); padding:12px 14px; font-size:12.5px; line-height:1.75; color:rgba(255,255,255,.72); margin-bottom:6px; }
+    .seq-guide b { color:var(--seq-accent); }
+    .seq-cat { font-size:12px; font-weight:700; color:var(--seq-accent); letter-spacing:1px; margin:16px 2px 8px; }
+    .seq-set-card { display:flex; align-items:center; justify-content:space-between; gap:10px; background:var(--seq); border:2px solid var(--seq-border); border-radius:var(--radius-sm); padding:16px 18px; cursor:pointer; margin-bottom:10px; transition:border-color .2s, background .2s; }
+    .seq-set-card:hover { border-color:var(--seq-accent); background:var(--seq-hover); }
+    .seq-set-card .c-name { font-size:15px; font-weight:600; color:var(--white); }
+    .seq-set-card .c-count { font-size:12px; color:rgba(255,255,255,.5); margin-top:3px; }
+    .seq-status { font-size:12px; font-weight:700; color:var(--seq-accent); flex-shrink:0; }
+    #seq-screen { padding:20px; align-items:center; }
+    #seq-screen .unit-lbl { color:var(--seq-accent); }
+    #seq-screen .flash-card { background:var(--seq); border-color:var(--seq-border); }
+    #seq-screen .topic-chip { background:rgba(143,180,245,.14); border-color:var(--seq-border); color:var(--seq-accent); }
+    #seq-screen .hint-box { background:rgba(143,180,245,.08); border-color:rgba(143,180,245,.2); }
+    #seq-screen .eng-reveal { background:rgba(143,180,245,.12); border-color:var(--seq-border); color:var(--white); }
+    #seq-screen .fc-btn-reveal { background:var(--seq-accent); border-color:var(--seq-accent); color:var(--navy); }
+    .seq-new { color:var(--orange); }
+    .seq-dots { display:flex; justify-content:center; gap:10px; }
+    .seq-dot { width:34px; height:34px; border-radius:50%; border:2px solid var(--seq-border); background:none; color:rgba(255,255,255,.6); font-size:13px; font-weight:700; cursor:pointer; font-family:var(--font); }
+    .seq-dot.done { background:var(--seq-accent); border-color:var(--seq-accent); color:var(--navy); }
+    .seq-dot.cur { box-shadow:0 0 0 3px rgba(143,180,245,.38); }
+    .seq-note { font-size:12px; line-height:1.7; color:rgba(255,255,255,.5); text-align:center; }
+    .seq-banner { display:none; padding:12px 14px; border-radius:var(--radius-sm); background:rgba(39,174,96,.14); border:1px solid rgba(39,174,96,.4); color:#7be0a4; font-size:13px; line-height:1.6; text-align:center; }
+    .seq-banner.show { display:block; }
+    .seq-banner button { margin-top:8px; padding:7px 14px; border-radius:16px; border:1px solid rgba(123,224,164,.5); background:none; color:#7be0a4; font-size:12px; font-weight:600; cursor:pointer; font-family:var(--font); }
+    .seq-back { background:none; border:none; color:rgba(255,255,255,.45); font-size:13px; cursor:pointer; font-family:var(--font); padding:6px; }
+    .fc-btn:disabled { opacity:.35; cursor:not-allowed; }
+    .seq-speak { display:flex; flex-direction:column; gap:8px; align-items:center; }
+    .seq-mic-row { justify-content:center; }
+    .seq-result { font-size:13px; line-height:1.6; text-align:center; min-height:20px; }
+    .seq-result.ok { color:#7be0a4; font-weight:700; }
+    .seq-result.ng { color:#ff9b9b; }
+    .seq-dot.seen { background:rgba(143,180,245,.25); border-color:var(--seq-accent); }
+    #seq-trans { text-align:center; }
+    @media (max-width:480px) {
+      .header-nav { gap:4px; }
+      .nav-btn { padding:6px 9px; font-size:12px; }
+      .logout-btn { padding:5px 8px; }
+    }
+
     /* 대화하기 — 전체 스크롤 */
     #conv-screen { padding:20px; align-items:center; }
     .conv-inner { width:100%; max-width:480px; display:flex; flex-direction:column; gap:12px; padding-bottom:30px; }
@@ -166,6 +234,7 @@
   <div class="header-nav">
     <button class="nav-btn" id="nav-flash" onclick="switchMode('flash')">📖 암기카드</button>
     <button class="nav-btn" id="nav-conv" onclick="switchMode('conv')">🎤 대화하기</button>
+    <button class="nav-btn" id="nav-seq" onclick="switchMode('seq')">🪜 단계연습</button>
   </div>
   <div class="count-badge" id="count-badge">0/10</div>
   <button class="logout-btn" onclick="doLogout()">로그아웃</button>
@@ -181,6 +250,47 @@
       autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false">
     <div class="login-error" id="login-error"></div>
     <button class="login-btn" onclick="doLogin()">시작하기</button>
+  </div>
+</div>
+
+<!-- 메인 메뉴 -->
+<div class="screen" id="home-screen">
+  <div class="home-inner">
+    <div class="home-hello">오늘은 어떻게 연습할까요?</div>
+    <div class="home-sub">연습 방식은 두 가지예요. 아래에서 골라 시작하세요.</div>
+    <div class="home-modes">
+      <div class="home-mode-title">두 가지 연습 방식</div>
+      <div class="home-mode">
+        <b>🎤 말하기 — 평가받기</b><br>
+        마이크를 누르고 직접 말하면 평가를 받아요. 하루 <span class="hl" id="home-limit">10</span>회까지 가능하고, <span class="hl">평가를 받으면 말하기 횟수가 차감</span>돼요.<br>
+        · 대화하기: 카드 1장을 평가받을 때마다 1회<br>
+        · 단계 연습: 한 세트(6단계)를 모두 통과하면 1회 (중간에 나가면 차감 없음)
+      </div>
+      <div class="home-mode">
+        <b>📖 혼자 공부 — 스스로 연습</b><br>
+        정답을 보면서 내가 직접 소리 내어 말해보고 외우는 방식이에요. 평가도, 횟수 차감도 없어요.<br>
+        <span class="hl">말하기 횟수를 다 써도 혼자 공부는 계속 할 수 있어요.</span> (잠기는 건 말하기뿐이에요)
+      </div>
+      <div class="home-quota" id="home-quota"></div>
+    </div>
+    <div class="home-card" onclick="switchMode('flash')">
+      <div class="hc-ico">📖</div>
+      <div><div class="hc-name">암기카드</div>
+        <div class="hc-desc">한국어를 보고 영어 문장을 떠올려 말해보고, 정답을 확인해요.</div>
+        <span class="hc-tag">혼자 공부</span></div>
+    </div>
+    <div class="home-card seq" onclick="switchMode('seq')">
+      <div class="hc-ico">🪜</div>
+      <div><div class="hc-name">단계 연습</div>
+        <div class="hc-desc">짧은 문장에서 시작해 단계마다 길어지는 문장을 연습해요. 세트와 단계는 자유롭게 고르고 오갈 수 있어요.</div>
+        <span class="hc-tag talk">말하기</span><span class="hc-tag">혼자 공부</span></div>
+    </div>
+    <div class="home-card" id="home-conv" onclick="homeConv()">
+      <div class="hc-ico">🎤</div>
+      <div><div class="hc-name">대화하기</div>
+        <div class="hc-desc">AI의 질문에 영어로 대답하고 평가를 받아요.</div>
+        <span class="hc-tag talk">말하기</span></div>
+    </div>
   </div>
 </div>
 
@@ -213,6 +323,36 @@
   </div>
 </div>
 
+<!-- 단계 연습 -->
+<div class="screen" id="seq-screen">
+  <div class="fc-inner">
+    <div class="unit-lbl" id="seq-set-lbl"></div>
+    <div class="seq-dots" id="seq-dots"></div>
+    <div class="flash-card">
+      <div class="topic-chip" id="seq-chip"></div>
+      <div class="korean-txt" id="seq-korean"></div>
+      <div class="hint-box" id="seq-hint"></div>
+      <div class="eng-reveal" id="seq-eng"></div>
+    </div>
+    <div class="seq-speak" id="seq-speak-area">
+      <div class="mic-row seq-mic-row">
+        <button class="mic-btn" id="seq-mic" onclick="seqToggleMic()">🎤</button>
+        <div class="mic-hint" id="seq-mic-hint">마이크를 누르고 문장을 말하세요</div>
+      </div>
+      <div class="transcript" id="seq-trans"></div>
+      <div class="seq-result" id="seq-result"></div>
+    </div>
+    <div class="seq-banner" id="seq-banner"></div>
+    <div class="fc-nav">
+      <button class="fc-btn" id="seq-prev-btn" onclick="seqPrev()">← 이전 단계</button>
+      <button class="fc-btn fc-btn-reveal" id="seq-reveal-btn" onclick="seqReveal()">정답 보기</button>
+      <button class="fc-btn" id="seq-next-btn" onclick="seqNext()">다음 단계 →</button>
+    </div>
+    <div class="seq-note" id="seq-note"></div>
+    <button class="seq-back" onclick="seqLeave()">← 세트 목록</button>
+  </div>
+</div>
+
 <!-- 일일 한도 종료 화면 -->
 <div class="screen" id="limit-screen">
   <div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:40px 24px;">
@@ -220,9 +360,10 @@
       <div style="font-size:52px; margin-bottom:16px;">🌟</div>
       <div style="font-size:22px; font-weight:700; margin-bottom:10px;">오늘 대화하기 완료!</div>
       <div style="color:rgba(255,255,255,.5); font-size:14px; line-height:1.7; margin-bottom:28px;">
-        하루 ${DAILY_LIMIT}회 대화하기를 모두 마쳤어요.<br>암기카드는 계속 이용 가능합니다!
+        하루 <span id="limit-num">10</span>회 말하기를 모두 마쳤어요.<br>말하기만 잠겼고, 📖 혼자 공부(암기카드, 단계 연습)는 계속 이용 가능합니다!
       </div>
       <button onclick="switchMode('flash')" style="width:100%; background:var(--orange); border:none; border-radius:var(--radius-sm); color:var(--navy); font-size:15px; font-weight:700; padding:15px; cursor:pointer; font-family:var(--font); margin-bottom:10px;">📖 암기카드 계속하기</button>
+      <button onclick="switchMode('seq')" style="width:100%; background:var(--seq-accent); border:none; border-radius:var(--radius-sm); color:var(--navy); font-size:15px; font-weight:700; padding:15px; cursor:pointer; font-family:var(--font); margin-bottom:10px;">🪜 단계 연습 (혼자 공부)</button>
       <div style="color:rgba(255,255,255,.3); font-size:12px; margin-top:8px;">내일 자정 이후 다시 이용 가능합니다</div>
     </div>
   </div>
@@ -284,11 +425,13 @@
 
 <script>
 const API_BASE = '';
-const DAILY_LIMIT = 20;
+const DAILY_LIMIT = 10;
 
 let S = {
   token: null, all: [], deck: [], idx: 0, card: null,
   usedToday: 0, mode: 'flash',
+  seqAll: [], seqProg: {}, seqSet: null,  // 단계 연습
+  seqRec: null, seqListening: false, seqSid: 0,
   fromFlash: false,
   voice: 'female',
   recognition: null, isListening: false,
@@ -348,6 +491,7 @@ async function init() {
     wc.appendChild(b);
   }
   try { const r = await fetch('/data/sentences.json'); S.all = await r.json(); } catch(_e) { S.all = []; }
+  try { const r2 = await fetch('/data/sequences.json'); S.seqAll = await r2.json(); } catch(_e) { S.seqAll = []; }
   const tok = new URLSearchParams(window.location.search).get('token') || localStorage.getItem('bingle_token');
   if (tok) { document.getElementById('token-input').value = tok; await doLogin(); }
   else hideOv();
@@ -382,27 +526,43 @@ async function doLogin() {
 }
 
 // ── 홈 / 모드 전환 ──────────────────────────────────────────────────
+// 메인 메뉴 (로그인 후 첫 화면 / 로고)
 function goHome() {
   stopAll();
-  setActiveNav(S.mode);
-  showChapter();
+  setActiveNav(null);
+  document.getElementById('count-badge').style.display = 'inline-block';
+  document.getElementById('home-limit').textContent = DAILY_LIMIT;
+  const left = Math.max(0, DAILY_LIMIT - S.usedToday);
+  document.getElementById('home-quota').innerHTML = left > 0
+    ? `오늘 말하기 <b>${S.usedToday}/${DAILY_LIMIT}</b> 사용 · 남은 횟수 <b>${left}회</b>`
+    : `오늘 말하기 횟수를 모두 사용했어요. 📖 혼자 공부(암기카드, 단계 연습)는 계속 할 수 있어요.`;
+  document.getElementById('home-conv').className = 'home-card' + (left > 0 ? '' : ' locked');
+  showScreen('home-screen');
+}
+
+// 대화하기 카드: 횟수를 다 썼으면 한도 안내 화면으로
+function homeConv() {
+  if (S.usedToday >= DAILY_LIMIT) { showLimitScreen(); return; }
+  switchMode('conv');
 }
 
 function switchMode(mode) {
   stopAll();
   S.mode = mode;
   setActiveNav(mode);
-  document.getElementById('count-badge').style.display = mode === 'conv' ? 'inline-block' : 'none';
+  document.getElementById('count-badge').style.display = (mode === 'conv' || mode === 'seq') ? 'inline-block' : 'none';
   showChapter();
 }
 
 function setActiveNav(mode) {
   document.getElementById('nav-flash').classList.toggle('active', mode === 'flash');
   document.getElementById('nav-conv').classList.toggle('active', mode === 'conv');
+  document.getElementById('nav-seq').classList.toggle('active', mode === 'seq');
 }
 
 // ── 챕터 선택 ───────────────────────────────────────────────────────
 function showChapter() {
+  if (S.mode === 'seq') { showSeqChapter(); return; }
   const units = {};
   S.all.forEach(c => { if (!units[c.unit]) units[c.unit]={topic:c.topic,cards:[]}; units[c.unit].cards.push(c); });
   const modeLabel = S.mode === 'flash' ? '📖 암기카드' : '🎤 대화하기';
@@ -534,6 +694,315 @@ function fcSkip() {
 function goConvFromFlash() {
   S.fromFlash = true;
   startConv();
+}
+
+// ── 단계 연습 (시퀀스) ───────────────────────────────────────────────
+// 말하기 모드: 단계마다 말해서 통과 → 6단계 모두 통과하면 말하기 횟수 1회 차감
+// 혼자 연습 모드: 정답을 보며 연습 (횟수 차감 없음, 하루 한도와 무관하게 항상 가능)
+const SEQ_CARD_ID_BASE = 1000; // usage_logs.card_id = 1000 + set_id (기존 카드 id와 충돌 방지)
+const SEQ_PASS_RECALL = 0.75;  // 목표 문장 단어 중 말한 비율
+const SEQ_PASS_ADDED  = 0.7;   // 이번 단계에서 새로 붙은 덩어리 중 말한 비율
+
+function _esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function seqLimitReached() { return S.usedToday >= DAILY_LIMIT; }
+
+function seqProgress(set) {
+  if (!S.seqProg[set.set_id]) S.seqProg[set.set_id] = seqFreshProgress(set);
+  return S.seqProg[set.set_id];
+}
+function seqFreshProgress(set) {
+  const n = set.steps.length;
+  return { done: Array(n).fill(false), seen: Array(n).fill(false), step: 0, charged: false, msg: '' };
+}
+
+function showSeqChapter() {
+  document.getElementById('chapter-title').textContent = '🪜 단계 연습 — 세트 선택';
+  let html = `<div class="seq-guide">짧은 문장에서 시작해 <b>단계마다 조금씩 길어지는</b> 문장을 연습해요. 세트는 마음대로 고르고, 단계도 자유롭게 오갈 수 있어요.<br>
+    <b>🎤 말하기</b>: 마이크로 말해서 한 세트의 모든 단계를 통과하면 말하기 횟수 <b>1회</b>가 차감돼요. 중간에 나가면 차감되지 않아요.<br>
+    <b>📖 혼자 공부</b>: 정답을 보며 스스로 연습해요. 횟수 차감 없이 언제든 가능해요.</div>`;
+  if (!S.seqAll.length) html += `<div class="seq-cat">세트를 준비 중이에요.</div>`;
+  const cats = [];
+  S.seqAll.forEach(s => { if (!cats.includes(s.category)) cats.push(s.category); });
+  cats.forEach(cat => {
+    html += `<div class="seq-cat">${_esc(cat)}</div>`;
+    S.seqAll.filter(s => s.category === cat).forEach(s => {
+      const p = S.seqProg[s.set_id];
+      const nd = p ? p.done.filter(Boolean).length : 0;
+      const ns = p ? p.seen.filter(Boolean).length : 0;
+      const status = p && p.charged ? '✅ 완료' : (nd ? `${nd}/${s.steps.length} 통과` : (ns ? `${ns}/${s.steps.length} 확인` : ''));
+      const first = s.steps[0].sentence.split(/\s+/).length;
+      const last = s.steps[s.steps.length - 1].sentence.split(/\s+/).length;
+      html += `<div class="seq-set-card" onclick="openSeqSet(${s.set_id})">
+        <div class="c-left"><div class="c-name">${_esc(s.title)}</div>
+        <div class="c-count">${s.steps.length}단계 · ${first}단어 → ${last}단어</div></div>
+        <div class="seq-status">${status}</div></div>`;
+    });
+  });
+  document.getElementById('chapter-list').innerHTML = html;
+  showScreen('chapter-screen');
+}
+
+function openSeqSet(setId) {
+  stopAll();
+  S.seqSet = S.seqAll.find(s => s.set_id === setId);
+  if (!S.seqSet) { showChapter(); return; }
+  seqClearSpeech();
+  showScreen('seq-screen');
+  seqLoad();
+}
+
+function seqLeave() { stopAll(); showChapter(); }  // 세트 목록으로 (메인 메뉴는 로고)
+
+// 영어 문장 렌더링 — 이전 단계에서 새로 붙은 덩어리를 강조
+function seqEngHtml(set, idx) {
+  const cur = set.steps[idx].sentence;
+  if (idx === 0) return _esc(cur);
+  const prevBase = set.steps[idx - 1].sentence.replace(/[.?!]$/, '');
+  if (!cur.startsWith(prevBase)) return _esc(cur);
+  return _esc(prevBase) + '<span class="seq-new">' + _esc(cur.slice(prevBase.length)) + '</span>';
+}
+
+function seqLoad() {
+  const set = S.seqSet, p = seqProgress(set), total = set.steps.length;
+  const st = set.steps[p.step];
+  const limited = seqLimitReached();
+  document.getElementById('seq-set-lbl').textContent = `${set.category} — ${set.title}`;
+  document.getElementById('seq-chip').textContent = `STEP ${p.step + 1} / ${total}`;
+  document.getElementById('seq-korean').textContent = st.korean;
+
+  // 마이크: 말하기 횟수를 다 쓰면 잠김 (정답 보기·단계 이동은 계속 가능)
+  const mic = document.getElementById('seq-mic');
+  if (!S.seqListening) mic.className = 'mic-btn' + (limited ? ' off' : '');
+  if (limited && !S.seqListening) document.getElementById('seq-mic-hint').textContent = '오늘 말하기 횟수를 모두 사용했어요';
+
+  const noteEl = document.getElementById('seq-note');
+  if (limited) noteEl.innerHTML = `오늘 말하기 횟수(${DAILY_LIMIT}회)를 모두 사용해서 마이크는 잠겼어요.<br>📖 정답을 보며 혼자 공부하는 건 계속 할 수 있어요.`;
+  else noteEl.innerHTML = `🎤 마이크로 말하면 평가받아요. 한 세트의 모든 단계를 통과하면 말하기 횟수 1회가 차감돼요 (오늘 ${S.usedToday}/${DAILY_LIMIT}).<br>📖 '정답 보기'로 보고 혼자 연습해도 돼요(차감 없음). 중간에 나가면 차감되지 않아요.`;
+
+  const hEl = document.getElementById('seq-hint');
+  if (set.keyword_note) { hEl.textContent = '💡 ' + set.keyword_note; hEl.className = 'hint-box show'; }
+  else { hEl.textContent = ''; hEl.className = 'hint-box'; }
+
+  const eng = document.getElementById('seq-eng');
+  if (p.seen[p.step] || p.done[p.step]) { eng.innerHTML = seqEngHtml(set, p.step); eng.className = 'eng-reveal show'; }
+  else { eng.innerHTML = ''; eng.className = 'eng-reveal'; }
+  document.getElementById('seq-reveal-btn').style.display = (p.seen[p.step] || p.done[p.step]) ? 'none' : '';
+
+  document.getElementById('seq-dots').innerHTML = set.steps.map((_, i) =>
+    `<button class="seq-dot${p.done[i] ? ' done' : (p.seen[i] ? ' seen' : '')}${i === p.step ? ' cur' : ''}" onclick="seqGo(${i})">${i + 1}</button>`
+  ).join('');
+
+  document.getElementById('seq-prev-btn').disabled = p.step === 0;
+  document.getElementById('seq-next-btn').textContent = p.step === total - 1 ? '세트 목록 →' : '다음 단계 →';
+
+  const b = document.getElementById('seq-banner');
+  if (p.charged) {
+    b.innerHTML = `${_esc(p.msg)}<br><button onclick="seqRestart()">🔄 처음부터 다시</button>`;
+    b.className = 'seq-banner show';
+  } else { b.className = 'seq-banner'; b.innerHTML = ''; }
+
+  document.getElementById('seq-screen').scrollTop = 0;
+}
+
+function seqGo(i) { seqAbortListen(); seqClearSpeech(); const p = seqProgress(S.seqSet); p.step = i; seqLoad(); }
+function seqPrev() { const p = seqProgress(S.seqSet); if (p.step > 0) seqGo(p.step - 1); }
+function seqNext() {
+  const set = S.seqSet, p = seqProgress(set);
+  if (p.step < set.steps.length - 1) seqGo(p.step + 1); else seqLeave();
+}
+
+function seqReveal() {
+  const p = seqProgress(S.seqSet);
+  p.seen[p.step] = true;
+  seqLoad();
+  setTimeout(() => document.getElementById('seq-screen').scrollTo({top: 9999, behavior:'smooth'}), 100);
+}
+
+function seqRestart() {
+  const set = S.seqSet;
+  seqAbortListen(); seqClearSpeech();
+  S.seqProg[set.set_id] = seqFreshProgress(set);
+  seqLoad();
+}
+
+// ── 말하기 판정 ─────────────────────────────────────────────────────
+const _NUMW = {zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,twenty:20};
+function seqTokens(s) {
+  s = String(s).toLowerCase()
+    .replace(/%/g, ' percent ')
+    .replace(/(\d),(\d)/g, '$1$2')
+    .replace(/(\d)\.(\d)/g, '$1dot$2')
+    .replace(/\blet's\b/g, 'let us')
+    .replace(/\b(it|that|there|here|what|who)'s\b/g, '$1 is')
+    .replace(/\b(we|you|they)'re\b/g, '$1 are')
+    .replace(/\bi'm\b/g, 'i am')
+    .replace(/\b(we|you|they|i)'ve\b/g, '$1 have')
+    .replace(/\b(we|you|they|i|it)'ll\b/g, '$1 will')
+    .replace(/n't\b/g, ' not')
+    .replace(/['’]/g, '')
+    .replace(/[^a-z0-9\s]/g, ' ');
+  return s.split(/\s+/).filter(Boolean).map(w => (w in _NUMW ? String(_NUMW[w]) : w));
+}
+
+// 최장 공통 부분수열 — a의 어느 토큰이 매칭됐는지 함께 반환
+function seqLcs(a, b) {
+  const n = a.length, m = b.length;
+  const dp = Array.from({length: n + 1}, () => new Array(m + 1).fill(0));
+  for (let i = 1; i <= n; i++) for (let j = 1; j <= m; j++)
+    dp[i][j] = a[i-1] === b[j-1] ? dp[i-1][j-1] + 1 : Math.max(dp[i-1][j], dp[i][j-1]);
+  const matched = new Array(n).fill(false);
+  let i = n, j = m;
+  while (i > 0 && j > 0) {
+    if (a[i-1] === b[j-1]) { matched[i-1] = true; i--; j--; }
+    else if (dp[i-1][j] >= dp[i][j-1]) i--; else j--;
+  }
+  return { len: dp[n][m], matched };
+}
+
+function seqJudge(set, idx, spoken) {
+  const step = set.steps[idx];
+  const T = seqTokens(step.sentence), U = seqTokens(spoken);
+  const A = seqTokens(step.added || step.sentence);
+  if (!T.length || !A.length) return { pass: false, recall: 0, addedRecall: 0, missing: [] };
+  const recall = seqLcs(T, U).len / T.length;
+  const ad = seqLcs(A, U);
+  const addedRecall = ad.len / A.length;
+  const missing = A.filter((_, i) => !ad.matched[i]);
+  return { pass: recall >= SEQ_PASS_RECALL && addedRecall >= SEQ_PASS_ADDED, recall, addedRecall, missing };
+}
+
+function seqSetResult(txt, cls) {
+  const el = document.getElementById('seq-result');
+  el.textContent = txt; el.className = 'seq-result' + (cls ? ' ' + cls : '');
+}
+function seqClearSpeech() {
+  document.getElementById('seq-trans').textContent = '';
+  seqSetResult('', '');
+  document.getElementById('seq-mic-hint').textContent = '마이크를 누르고 문장을 말하세요';
+}
+
+// ── 말하기 마이크 ───────────────────────────────────────────────────
+function seqAbortListen() {
+  S.seqSid++;
+  if (S.seqRec) { S.seqRec._aborted = true; try { S.seqRec.abort(); } catch(_e) {} S.seqRec = null; }
+  S.seqListening = false;
+  const m = document.getElementById('seq-mic');
+  if (m) m.className = 'mic-btn';
+}
+
+function seqToggleMic() {
+  if (S.seqListening) {
+    if (S.seqRec) { S.seqRec._userStopped = true; try { S.seqRec.stop(); } catch(_e) {} }
+    return;
+  }
+  if (seqLimitReached()) return;
+  seqStartListening();
+}
+
+function seqStartListening() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { seqSetResult('⚠️ Chrome 브라우저를 사용해주세요.', 'ng'); return; }
+  stopAudio();
+  const set = S.seqSet, stepIdx = seqProgress(set).step;
+  S.seqListening = true;
+  document.getElementById('seq-mic').className = 'mic-btn listening';
+  document.getElementById('seq-mic-hint').textContent = '듣는 중... 다 말했으면 마이크를 다시 눌러 주세요';
+  document.getElementById('seq-trans').textContent = '';
+  seqSetResult('', '');
+
+  const sid = ++S.seqSid;
+  let finalText = '', interimText = '', closed = false, denied = false;
+
+  function finish() {
+    if (closed) return; closed = true;
+    S.seqListening = false; S.seqRec = null;
+    document.getElementById('seq-mic').className = 'mic-btn';
+    document.getElementById('seq-mic-hint').textContent = '마이크를 누르고 문장을 말하세요';
+    if (denied) { seqSetResult('❌ 마이크 접근을 허용해주세요.', 'ng'); return; }
+    // 화면 이탈 방어: 다른 세트/단계로 이동했으면 무시
+    if (S.seqSet !== set || seqProgress(set).step !== stepIdx) return;
+    const ans = (finalText || interimText).trim();
+    if (!ans) { seqSetResult('인식이 안 됐어요. 마이크를 다시 눌러 말해보세요.', 'ng'); return; }
+    seqEvaluate(set, stepIdx, ans);
+  }
+
+  function startRec() {
+    setTimeout(() => {
+      if (closed || sid !== S.seqSid) return;
+      const rec = new SR();
+      rec.lang = 'en-US'; rec.continuous = false; rec.interimResults = true;
+      S.seqRec = rec;
+      rec.onresult = (e) => {
+        let interim = '';
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          if (e.results[i].isFinal) finalText += e.results[i][0].transcript + ' ';
+          else interim = e.results[i][0].transcript;
+        }
+        interimText = interim;
+        document.getElementById('seq-trans').textContent = (finalText + interim).trim();
+      };
+      rec.onerror = (e) => { if (e.error === 'not-allowed') { denied = true; rec._userStopped = true; } };
+      rec.onend = () => {
+        if (rec._aborted || closed || sid !== S.seqSid) return;
+        if (rec._userStopped || IS_IOS) finish();       // 사용자가 종료 / iOS는 1회 인식
+        else startRec();                                  // 브라우저 자동 종료 → 이어서 듣기
+      };
+      try { rec.start(); } catch(_e) { finish(); }
+    }, 300);
+  }
+  startRec();
+}
+
+function seqEvaluate(set, idx, spoken) {
+  const p = seqProgress(set);
+  const j = seqJudge(set, idx, spoken);
+  if (j.pass) {
+    p.done[idx] = true; p.seen[idx] = true;
+    seqLoad();
+    seqSetResult(`✅ 통과! (일치율 ${Math.round(j.recall * 100)}%)`, 'ok');
+    document.getElementById('seq-trans').textContent = spoken;
+    if (!p.charged && p.done.every(Boolean)) seqComplete(set, p);
+  } else {
+    let msg;
+    if (j.addedRecall < SEQ_PASS_ADDED) {
+      const miss = [...new Set(j.missing)].slice(0, 6).join(', ');
+      msg = `새로 붙은 부분을 놓쳤어요${miss ? `: ${miss}` : ''}. 문장 전체를 이어서 다시 말해보세요.`;
+    } else {
+      msg = '앞부분까지 이어서 문장 전체를 말해보세요.';
+    }
+    seqSetResult(`❌ ${msg} (일치율 ${Math.round(j.recall * 100)}%)`, 'ng');
+  }
+}
+
+async function seqComplete(set, p) {
+  p.charged = true; // 중복 차감 방지 (요청 전에 먼저 표시)
+  p.msg = '🎉 세트 완료!';
+  try {
+    const r = await fetch(`${API_BASE}/api/practice/complete`, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ token: S.token, card_id: SEQ_CARD_ID_BASE + set.set_id, passed: true })
+    });
+    if (r.status === 401 || r.status === 403) { handleAuthError(); return; }
+    if (r.status === 429) {
+      S.usedToday = Math.max(S.usedToday, DAILY_LIMIT); updateBadge();
+      p.msg = '🎉 세트 완료! 오늘 말하기 횟수를 모두 사용해서 이번 완료는 기록되지 않았어요. 이제 혼자 공부로 계속할 수 있어요.';
+    } else if (r.ok) {
+      const d = await r.json();
+      S.usedToday = d.used_today; updateBadge();
+      p.msg = `🎉 세트 완료! 말하기 횟수 1회가 차감됐어요 (${S.usedToday}/${DAILY_LIMIT})`;
+    } else {
+      p.msg = '🎉 세트 완료! (횟수 기록 중 오류가 있었어요)';
+    }
+  } catch(_e) {
+    p.msg = '🎉 세트 완료! (네트워크 오류로 횟수 기록은 되지 않았어요)';
+  }
+  if (S.seqSet === set) {
+    const keepRes = document.getElementById('seq-result');
+    const t = keepRes.textContent, c = keepRes.className;
+    seqLoad();
+    keepRes.textContent = t; keepRes.className = c;
+  }
 }
 
 // ── 대화하기 진입 ────────────────────────────────────────────────────
@@ -784,7 +1253,7 @@ function startListening() {
   if (S.isListening) return;
   S.isListening = true;
   document.getElementById('mic-btn').className = 'mic-btn listening';
-  document.getElementById('mic-hint').textContent = '듣는 중... 말이 끝났다면 마이크 버튼을 눌러 주세요.';
+  document.getElementById('mic-hint').textContent = '듣는 중... 말이 끝나면 자동으로 멈춰요';
   setStat('듣는 중...', 'listening');
   startWave();
   if (IS_IOS) startListeningIOS();
@@ -1138,6 +1607,7 @@ function retrySpeak() {
 // 6순위: 일일 한도 종료 화면
 function showLimitScreen() {
   stopAll();
+  document.getElementById('limit-num').textContent = DAILY_LIMIT;
   document.getElementById('count-badge').style.display = 'none';
   setActiveNav('conv');
   showScreen('limit-screen');
@@ -1203,6 +1673,7 @@ function stopAll() {
     S.recognition = null;
   }
   S.isListening = false;
+  seqAbortListen();
 }
 function setStat(txt, cls) {
   const el = document.getElementById('conv-stat');
