@@ -6,6 +6,7 @@
 
 import re
 import json
+import asyncio
 from datetime import datetime, timezone
 from difflib import SequenceMatcher
 
@@ -49,6 +50,19 @@ class EvaluateRequest(BaseModel):
     target_sentence: str
     topic: str
     user_answer: str   # STT로 변환된 학생 발화
+
+
+class SeqJudgeRequest(BaseModel):
+    token: str
+    target_sentence: str   # 이번 단계의 정답 문장
+    added: str             # 이번 단계에서 새로 붙은 덩어리
+    spoken: str            # STT로 변환된 학생 발화
+
+
+class SeqFeedbackRequest(BaseModel):
+    token: str
+    target_sentence: str   # 이번 단계의 정답 문장
+    spoken: str            # STT로 변환된 학생 발화
 
 
 def _normalize(text: str) -> str:
@@ -332,3 +346,110 @@ Reply with ONLY the comment text, no labels or quotes."""
     )
 
     return {"coach_comment": message.content[0].text.strip()}
+
+
+# ── 단계 연습: 구조가 달라도 의미가 같은지 jEV로 2차 판정 ─────────────
+
+SEQ_JUDGE_THRESHOLD = 0.6
+
+
+@router.post("/practice/seq-judge")
+async def seq_judge(body: SeqJudgeRequest):
+    """단계 연습 2차 판정 — 단어 비교에 실패했을 때만 호출됨.
+    문법이 맞고, 전체 의미가 같고, 새로 붙은 덩어리의 의미까지 말했으면 통과.
+    jEV를 쓸 수 없으면 available=False (프론트는 엄격한 단어 판정 결과를 그대로 유지)."""
+    db = get_db()
+    _get_active_user(db, body.token)
+
+    spoken = body.spoken.strip()[:400]
+    if not spoken or not settings.typesafe_api_key:
+        return {"available": False, "passed": False}
+
+    payload = {
+        "model": "jev-latest",
+        "state": {
+            "target": body.target_sentence[:400],
+            "added": body.added[:300],
+            "spoken": spoken,
+        },
+        "questions": {
+            "grammar_ok": {
+                "type": "noul",
+                "instructions": "The 'spoken' sentence is grammatically correct, natural English.",
+            },
+            "meaning_match": {
+                "type": "noul",
+                "instructions": "The 'spoken' sentence expresses the same overall meaning as the 'target' sentence, even if the wording or sentence structure is different.",
+            },
+            "covers_added": {
+                "type": "noul",
+                "instructions": "The 'spoken' sentence clearly expresses the idea of the 'added' phrase.",
+            },
+        },
+    }
+
+    try:
+        async with httpx.AsyncClient(timeout=6.0) as client:
+            r = await client.post(
+                "https://api.typesafe.ai/v1/systemone",
+                headers={
+                    "Authorization": f"Bearer {settings.typesafe_api_key}",
+                    "Content-Type": "application/json",
+                },
+                json=payload,
+            )
+            r.raise_for_status()
+            ans = r.json()["answers"]
+        g = float(ans["grammar_ok"]["noul"])
+        m = float(ans["meaning_match"]["noul"])
+        c = float(ans["covers_added"]["noul"])
+    except Exception:
+        return {"available": False, "passed": False}
+
+    passed = g >= SEQ_JUDGE_THRESHOLD and m >= SEQ_JUDGE_THRESHOLD and c >= SEQ_JUDGE_THRESHOLD
+    return {
+        "available": True,
+        "passed": passed,
+        "grammar_ok": g >= SEQ_JUDGE_THRESHOLD,
+        "meaning_match": m >= SEQ_JUDGE_THRESHOLD,
+        "covers_added": c >= SEQ_JUDGE_THRESHOLD,
+    }
+
+
+# ── 단계 연습: 통과한 발화에 대한 AI 텍스트 피드백 (통과 판정과 별개로 뒤따라 표시) ──
+
+@router.post("/practice/seq-feedback")
+async def seq_feedback(body: SeqFeedbackRequest):
+    """통과는 이미 끝난 상태에서, 문법·빠진 단어·자연스러움을 한국어로 짧게 짚어줌.
+    실패하면 빈 문자열 — 프론트는 피드백 칸을 숨김 (통과에는 영향 없음)."""
+    db = get_db()
+    _get_active_user(db, body.token)
+
+    spoken = body.spoken.strip()[:400]
+    if not spoken:
+        return {"feedback": ""}
+
+    prompt = f"""You are a friendly English speaking coach for Korean learners.
+
+Target sentence: "{body.target_sentence[:400]}"
+The student's spoken answer (speech-recognition transcript): "{spoken}"
+
+The student already passed this step. Write a short coaching comment in Korean (1-2 sentences).
+- The transcript comes from speech recognition: ignore capitalization, punctuation, and small recognition glitches.
+- If there is a grammar error, a missing/changed word, or an unnatural phrase, point out the single most important one and show the corrected English phrase.
+- If the structure differs from the target but is correct, say so briefly and mention what the target sentence does differently.
+- If it is essentially fine, give one specific, encouraging remark. Do not invent problems.
+
+Reply with ONLY the comment text, no labels or quotes."""
+
+    try:
+        message = await asyncio.to_thread(
+            lambda: claude.messages.create(
+                model="claude-sonnet-4-6",
+                max_tokens=220,
+                messages=[{"role": "user", "content": prompt}],
+            )
+        )
+        return {"feedback": message.content[0].text.strip()}
+    except Exception:
+        return {"feedback": ""}

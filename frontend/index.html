@@ -154,6 +154,9 @@
     .seq-speak { display:flex; flex-direction:column; gap:8px; align-items:center; }
     .seq-mic-row { justify-content:center; }
     .seq-result { font-size:13px; line-height:1.6; text-align:center; min-height:20px; }
+    .seq-feedback { display:none; width:100%; background:rgba(143,180,245,.1); border:1px solid var(--seq-border); border-radius:var(--radius-sm); padding:10px 14px; font-size:13px; line-height:1.7; color:rgba(255,255,255,.85); text-align:left; }
+    .seq-feedback.show { display:block; }
+    .seq-feedback.pending { color:rgba(255,255,255,.45); font-style:italic; }
     .seq-result.ok { color:#7be0a4; font-weight:700; }
     .seq-result.ng { color:#ff9b9b; }
     .seq-dot.seen { background:rgba(143,180,245,.25); border-color:var(--seq-accent); }
@@ -261,15 +264,15 @@
     <div class="home-modes">
       <div class="home-mode-title">두 가지 연습 방식</div>
       <div class="home-mode">
-        <b>🎤 말하기: 평가받기</b><br>
+        <b>🎤 말하기 — 평가받기</b><br>
         마이크를 누르고 직접 말하면 평가를 받아요. 하루 <span class="hl" id="home-limit">10</span>회까지 가능하고, <span class="hl">평가를 받으면 말하기 횟수가 차감</span>돼요.<br>
         · 대화하기: 카드 1장을 평가받을 때마다 1회<br>
         · 단계 연습: 한 세트(6단계)를 모두 통과하면 1회 (중간에 나가면 차감 없음)
       </div>
       <div class="home-mode">
-        <b>📖 혼자 공부: 스스로 연습</b><br>
+        <b>📖 혼자 공부 — 스스로 연습</b><br>
         정답을 보면서 내가 직접 소리 내어 말해보고 외우는 방식이에요. 평가도, 횟수 차감도 없어요.<br>
-        <span class="hl">말하기 횟수를 다 써도 혼자 공부는 계속 할 수 있어요.</span> (잠기는 건 말하기 뿐이에요.)
+        <span class="hl">말하기 횟수를 다 써도 혼자 공부는 계속 할 수 있어요.</span> (잠기는 건 말하기뿐이에요)
       </div>
       <div class="home-quota" id="home-quota"></div>
     </div>
@@ -279,17 +282,17 @@
         <div class="hc-desc">한국어를 보고 영어 문장을 떠올려 말해보고, 정답을 확인해요.</div>
         <span class="hc-tag">혼자 공부</span></div>
     </div>
+    <div class="home-card seq" onclick="switchMode('seq')">
+      <div class="hc-ico">🪜</div>
+      <div><div class="hc-name">단계 연습</div>
+        <div class="hc-desc">짧은 문장에서 시작해 단계마다 길어지는 문장을 연습해요. 세트와 단계는 자유롭게 고르고 오갈 수 있어요.</div>
+        <span class="hc-tag talk">말하기</span><span class="hc-tag">혼자 공부</span></div>
+    </div>
     <div class="home-card" id="home-conv" onclick="homeConv()">
       <div class="hc-ico">🎤</div>
       <div><div class="hc-name">대화하기</div>
         <div class="hc-desc">AI의 질문에 영어로 대답하고 평가를 받아요.</div>
         <span class="hc-tag talk">말하기</span></div>
-    </div>
-        <div class="home-card seq" onclick="switchMode('seq')">
-      <div class="hc-ico">🪜</div>
-      <div><div class="hc-name">단계 연습</div>
-        <div class="hc-desc">짧은 문장에서 시작해 단계마다 길어지는 문장을 연습해요. 세트와 단계는 자유롭게 고르고 오갈 수 있어요.</div>
-        <span class="hc-tag talk">말하기</span><span class="hc-tag">혼자 공부</span></div>
     </div>
   </div>
 </div>
@@ -341,6 +344,7 @@
       </div>
       <div class="transcript" id="seq-trans"></div>
       <div class="seq-result" id="seq-result"></div>
+      <div class="seq-feedback" id="seq-feedback"></div>
     </div>
     <div class="seq-banner" id="seq-banner"></div>
     <div class="fc-nav">
@@ -431,7 +435,7 @@ let S = {
   token: null, all: [], deck: [], idx: 0, card: null,
   usedToday: 0, mode: 'flash',
   seqAll: [], seqProg: {}, seqSet: null,  // 단계 연습
-  seqRec: null, seqListening: false, seqSid: 0,
+  seqRec: null, seqListening: false, seqSid: 0, seqJudging: false,
   fromFlash: false,
   voice: 'female',
   recognition: null, isListening: false,
@@ -713,7 +717,7 @@ function seqProgress(set) {
 }
 function seqFreshProgress(set) {
   const n = set.steps.length;
-  return { done: Array(n).fill(false), seen: Array(n).fill(false), step: 0, charged: false, msg: '' };
+  return { done: Array(n).fill(false), seen: Array(n).fill(false), fb: Array(n).fill(''), step: 0, charged: false, msg: '' };
 }
 
 function showSeqChapter() {
@@ -802,6 +806,7 @@ function seqLoad() {
     b.className = 'seq-banner show';
   } else { b.className = 'seq-banner'; b.innerHTML = ''; }
 
+  seqRenderFeedback();
   document.getElementById('seq-screen').scrollTop = 0;
 }
 
@@ -879,6 +884,7 @@ function seqSetResult(txt, cls) {
 function seqClearSpeech() {
   document.getElementById('seq-trans').textContent = '';
   seqSetResult('', '');
+  seqRenderFeedback();
   document.getElementById('seq-mic-hint').textContent = '마이크를 누르고 문장을 말하세요';
 }
 
@@ -896,7 +902,7 @@ function seqToggleMic() {
     if (S.seqRec) { S.seqRec._userStopped = true; try { S.seqRec.stop(); } catch(_e) {} }
     return;
   }
-  if (seqLimitReached()) return;
+  if (seqLimitReached() || S.seqJudging) return;
   seqStartListening();
 }
 
@@ -954,25 +960,92 @@ function seqStartListening() {
   startRec();
 }
 
-function seqEvaluate(set, idx, spoken) {
+// 통과 처리 공통: how = 'words'(단어 일치) | 'meaning'(구조는 달라도 의미 일치, jEV)
+function seqPass(set, idx, spoken, how, recall) {
+  const p = seqProgress(set);
+  p.done[idx] = true; p.seen[idx] = true;   // 정답 문장도 함께 보여줌
+  seqLoad();
+  if (how === 'meaning') seqSetResult('✅ 구조는 달라도 의미가 통해요! 정답은 아래 문장이에요.', 'ok');
+  else seqSetResult(`✅ 통과! (일치율 ${Math.round(recall * 100)}%)`, 'ok');
+  document.getElementById('seq-trans').textContent = spoken;
+  if (!p.charged && p.done.every(Boolean)) seqComplete(set, p);
+  // 단어가 하나라도 다르거나 구조가 다르면 AI 텍스트 피드백을 뒤따라 표시 (완벽하면 생략)
+  if (how === 'meaning' || recall < 0.999) seqFetchFeedback(set, idx, spoken);
+  else p.fb[idx] = '';
+}
+
+function seqRenderFeedback() {
+  const el = document.getElementById('seq-feedback');
+  if (!el || !S.seqSet) return;
+  const v = seqProgress(S.seqSet).fb[seqProgress(S.seqSet).step];
+  if (v === '__pending__') { el.textContent = '💬 AI 피드백 확인 중...'; el.className = 'seq-feedback show pending'; }
+  else if (v) { el.textContent = '💬 ' + v; el.className = 'seq-feedback show'; }
+  else { el.textContent = ''; el.className = 'seq-feedback'; }
+}
+
+async function seqFetchFeedback(set, idx, spoken) {
+  const p = seqProgress(set);
+  p.fb[idx] = '__pending__';
+  if (S.seqSet === set && p.step === idx) seqRenderFeedback();
+  let text = '';
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 12000);
+  try {
+    const r = await fetch(`${API_BASE}/api/practice/seq-feedback`, {
+      method:'POST', headers:{'Content-Type':'application/json'}, signal: ctrl.signal,
+      body: JSON.stringify({ token: S.token, target_sentence: set.steps[idx].sentence, spoken })
+    });
+    if (r.status === 401 || r.status === 403) { handleAuthError(); return; }
+    if (r.ok) { const d = await r.json(); text = (d.feedback || '').trim(); }
+  } catch(_e) { /* 피드백 실패는 조용히 숨김 — 통과에는 영향 없음 */ }
+  finally { clearTimeout(timer); }
+  p.fb[idx] = text;
+  if (S.seqSet === set && p.step === idx) seqRenderFeedback();
+}
+
+// 2차 판정(jEV) — 단어 비교에 실패했을 때만 호출. 쓸 수 없으면 null (엄격한 판정 유지)
+async function seqJudgeMeaning(set, idx, spoken) {
+  const step = set.steps[idx];
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 6000);
+  try {
+    const r = await fetch(`${API_BASE}/api/practice/seq-judge`, {
+      method:'POST', headers:{'Content-Type':'application/json'}, signal: ctrl.signal,
+      body: JSON.stringify({ token: S.token, target_sentence: step.sentence, added: step.added || step.sentence, spoken })
+    });
+    if (r.status === 401 || r.status === 403) { handleAuthError(); return null; }
+    if (!r.ok) return null;
+    const d = await r.json();
+    return d.available ? d : null;
+  } catch(_e) { return null; }
+  finally { clearTimeout(timer); }
+}
+
+async function seqEvaluate(set, idx, spoken) {
   const p = seqProgress(set);
   const j = seqJudge(set, idx, spoken);
-  if (j.pass) {
-    p.done[idx] = true; p.seen[idx] = true;
-    seqLoad();
-    seqSetResult(`✅ 통과! (일치율 ${Math.round(j.recall * 100)}%)`, 'ok');
-    document.getElementById('seq-trans').textContent = spoken;
-    if (!p.charged && p.done.every(Boolean)) seqComplete(set, p);
-  } else {
-    let msg;
-    if (j.addedRecall < SEQ_PASS_ADDED) {
-      const miss = [...new Set(j.missing)].slice(0, 6).join(', ');
-      msg = `새로 붙은 부분을 놓쳤어요${miss ? `: ${miss}` : ''}. 문장 전체를 이어서 다시 말해보세요.`;
-    } else {
-      msg = '앞부분까지 이어서 문장 전체를 말해보세요.';
-    }
-    seqSetResult(`❌ ${msg} (일치율 ${Math.round(j.recall * 100)}%)`, 'ng');
+  if (j.pass) { seqPass(set, idx, spoken, 'words', j.recall); return; }
+
+  // 1차(단어 비교) 실패 → 말이 어느 정도 되는 경우에만 jEV로 의미 확인
+  if (seqTokens(spoken).length >= 3) {
+    S.seqJudging = true;
+    seqSetResult('⏳ 의미를 확인하는 중...', '');
+    document.getElementById('seq-mic').className = 'mic-btn off';
+    let v = null;
+    try { v = await seqJudgeMeaning(set, idx, spoken); }
+    finally { S.seqJudging = false; document.getElementById('seq-mic').className = 'mic-btn' + (seqLimitReached() ? ' off' : ''); }
+    if (S.seqSet !== set || p.step !== idx) return;   // 판정 중 다른 단계로 이동했으면 무시
+    if (v && v.passed) { seqPass(set, idx, spoken, 'meaning', j.recall); return; }
   }
+
+  let msg;
+  if (j.addedRecall < SEQ_PASS_ADDED) {
+    const miss = [...new Set(j.missing)].slice(0, 6).join(', ');
+    msg = `새로 붙은 부분을 놓쳤어요${miss ? `: ${miss}` : ''}. 문장 전체를 이어서 다시 말해보세요.`;
+  } else {
+    msg = '앞부분까지 이어서 문장 전체를 말해보세요.';
+  }
+  seqSetResult(`❌ ${msg} (일치율 ${Math.round(j.recall * 100)}%)`, 'ng');
 }
 
 async function seqComplete(set, p) {
